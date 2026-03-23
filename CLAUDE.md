@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # Agent Instructions
 
 You're working inside the **WAT framework** (Workflows, Agents, Tools). This architecture separates concerns so that probabilistic AI handles reasoning while deterministic code handles execution. That separation is what makes this system reliable.
@@ -60,11 +64,49 @@ This loop is how the framework improves over time.
 .tmp/           # Temporary files (scraped data, intermediate exports). Regenerated as needed.
 tools/          # Python scripts for deterministic execution
 workflows/      # Markdown SOPs defining what to do and how
+output/         # Final generated artifacts (e.g., PDFs)
 .env            # API keys and environment variables (NEVER store secrets anywhere else)
 credentials.json, token.json  # Google OAuth (gitignored)
 ```
 
 **Core principle:** Local files are just for processing. Anything I need to see or use lives in cloud services. Everything in `.tmp/` is disposable.
+
+## Current Tools
+
+### `tools/build_resume.py`
+Generates a single-page, ATS-optimized PDF resume using `fpdf2`. All resume content (candidate info, experience, skills) is hardcoded at the top of the file as Python dicts/lists — edit those constants to update the resume.
+
+- **Run:** `.venv/bin/python tools/build_resume.py`
+- **Output:** `output/resume_sai_akshay_pasham.pdf`
+- **Workflow:** `workflows/resume_builder.md`
+
+### `tools/scrape_linkedin_jobs.py`
+Scrapes LinkedIn for DevOps/SRE/MLOps/Platform/Cloud roles posted in the last 24 hours using LinkedIn's public guest API (no login required). Flags C2C opportunities, scores each job against resume skills, and exports a ranked Excel file.
+
+- **Run:** `.venv/bin/python tools/scrape_linkedin_jobs.py`
+- **Output:** `output/linkedin_jobs_YYYYMMDD_HHMMSS.xlsx`
+- **Workflow:** `workflows/linkedin_job_scraper.md`
+- **Note:** Uses `requests` + `beautifulsoup4` directly against LinkedIn's guest API. Firecrawl is NOT used for LinkedIn — LinkedIn is on their blocklist.
+
+### `tools/utils.py`
+Shared helpers for all tools: `get_env(key)` loads from `.env`, `tmp_path(filename)` returns a `.tmp/`-relative path and creates the directory if needed.
+
+## Setup
+
+```bash
+# One-time: create virtualenv and install all dependencies
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+Always run tools with `.venv/bin/python` (not system python3).
+
+## Current Workflows
+
+| Workflow | Tool | Output |
+|---|---|---|
+| `workflows/resume_builder.md` | `tools/build_resume.py` | `output/resume_sai_akshay_pasham.pdf` |
+| `workflows/linkedin_job_scraper.md` | `tools/scrape_linkedin_jobs.py` | `output/linkedin_jobs_YYYYMMDD_HHMMSS.xlsx` |
 
 ## Bottom Line
 

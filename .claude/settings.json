@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "firecrawl": {
+      "command": "bash",
+      "args": [
+        "-c",
+        "set -a; source /Users/saiakshaypasham/Documents/MyLab/AI-PG/.env; set +a; exec npx -y firecrawl-mcp"
+      ]
+    }
+  }
+}
