@@ -3,3 +3,4 @@ requests
 firecrawl-py
 openpyxl
 beautifulsoup4
+fpdf2
